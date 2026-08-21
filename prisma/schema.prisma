@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RuleCategory {
+  LOYALTY
+  CHANNEL
+  QUANTITY
+  SEASONAL
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+enum CustomerType {
+  NEW
+  RETURNING
+  LOYALTY_MEMBER
+}
+
+enum LoyaltyTier {
+  SILVER
+  GOLD
+  PLATINUM
+}
+
+enum SalesChannel {
+  WEB
+  MOBILE_APP
+  CALL_CENTER
+  AGENT
+}
+
+model Rule {
+  id            String       @id @default(cuid())
+  name          String
+  category      RuleCategory
+  conditions    Json
+  discountType  DiscountType
+  discountValue Float
+  priority      Int          @default(0)
+  stackable     Boolean      @default(true)
+  active        Boolean      @default(true)
+  startDate     DateTime?
+  endDate       DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@map("rules")
+}
+
+model EvaluationLog {
+  id             String   @id @default(cuid())
+  context        Json
+  basePrice      Float
+  matchedRuleIds Json
+  appliedRuleIds Json
+  rejectedRules  Json
+  totalDiscount  Float
+  finalPrice     Float
+  createdAt      DateTime @default(now())
+
+  @@map("evaluation_logs")
+}
